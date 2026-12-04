@@ -14,6 +14,7 @@ use dprint_core::plugins::PluginResolveConfigurationResult;
 use dprint_core::plugins::SyncFormatRequest;
 use dprint_core::plugins::SyncHostFormatRequest;
 use dprint_core::plugins::SyncPluginHandler;
+use dprint_core::plugins::decode_file_bytes;
 
 struct ShellPluginHandler;
 
@@ -70,7 +71,8 @@ impl SyncPluginHandler<Configuration> for ShellPluginHandler {
         version
       ),
       update_url: Some("https://plugins.dprint.dev/dprint/dprint-plugin-shuck/latest.json".to_string()),
-      supports_range_formatting: Some(true),
+      supports_range_formatting: true,
+      skip_stable_format: false,
     }
   }
 
@@ -83,13 +85,14 @@ impl SyncPluginHandler<Configuration> for ShellPluginHandler {
     request: SyncFormatRequest<Configuration>,
     _format_with_host: impl FnMut(SyncHostFormatRequest) -> FormatResult,
   ) -> FormatResult {
-    let file_text = String::from_utf8(request.file_bytes)?;
-    let result = match request.range {
+    let (file_text, encoding) = decode_file_bytes(request.file_bytes)?;
+    let range = request.range.map(|range| encoding.text_range(&file_text, range));
+    let result = match range {
       Some(range) => super::format_text_range(request.file_path, &file_text, range, request.config),
       None => super::format_text(request.file_path, &file_text, request.config),
     }
     .map_err(FormatError::new)?;
-    Ok(result.map(|file_text| file_text.into_bytes()))
+    Ok(result.map(|file_text| encoding.encode(file_text)))
   }
 }
 
