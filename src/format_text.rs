@@ -26,9 +26,9 @@ pub enum FormatError {
 }
 
 pub fn format_text(file_path: &Path, input_text: &str, config: &Configuration) -> Result<Option<String>, FormatError> {
+  let new_line = resolve_new_line_kind(input_text, config.new_line_kind);
   // shuck-formatter reads a carriage return as part of the token before it and writes line
   // feeds, so give it line feeds only and apply the newline kind afterwards
-  let new_line = resolve_new_line_kind(input_text, config.new_line_kind);
   let text = normalize_new_lines(input_text);
   let options = build_options(config, &text, file_path);
   let formatted = match shuck_formatter::format_source(&text, Some(file_path), &options)? {
@@ -151,18 +151,16 @@ fn to_normalized_offset(text: &str, offset: usize) -> usize {
 
 /// Applies the newline kind to the line feed text and returns it when it differs from the input.
 fn finalize(input_text: &str, formatted: Cow<'_, str>, new_line: &str) -> Option<String> {
-  let formatted = if new_line == "\n" {
-    if let Cow::Borrowed(_) = formatted {
-      // borrowed text is the unchanged input
-      return None;
-    }
-    formatted
-  } else {
-    Cow::Owned(formatted.replace('\n', new_line))
-  };
-  if formatted == input_text {
+  if new_line == "\n" && matches!(formatted, Cow::Borrowed(_)) {
+    // borrowed text is the unchanged input
+    return None;
+  }
+  // compare before converting the newlines so that unchanged text isn't copied
+  if input_text.split(new_line).eq(formatted.split('\n')) {
     None
-  } else {
+  } else if new_line == "\n" {
     Some(formatted.into_owned())
+  } else {
+    Some(formatted.replace('\n', new_line))
   }
 }
