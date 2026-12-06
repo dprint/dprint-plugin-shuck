@@ -1,5 +1,8 @@
+use std::borrow::Cow;
 use std::ops::Range;
 use std::path::Path;
+
+use dprint_core::configuration::resolve_new_line_kind;
 
 use shuck_formatter::FormattedSource;
 use shuck_formatter::IndentStyle;
@@ -23,11 +26,16 @@ pub enum FormatError {
 }
 
 pub fn format_text(file_path: &Path, input_text: &str, config: &Configuration) -> Result<Option<String>, FormatError> {
-  let options = build_options(config, input_text, file_path);
-  match shuck_formatter::format_source(input_text, Some(file_path), &options)? {
-    FormattedSource::Formatted(formatted) => Ok(Some(formatted)),
-    FormattedSource::Unchanged => Ok(None),
-  }
+  let new_line = resolve_new_line_kind(input_text, config.new_line_kind);
+  // shuck-formatter reads a carriage return as part of the token before it and writes line
+  // feeds, so give it line feeds only and apply the newline kind afterwards
+  let text = normalize_new_lines(input_text);
+  let options = build_options(config, &text, file_path);
+  let formatted = match shuck_formatter::format_source(&text, Some(file_path), &options)? {
+    FormattedSource::Formatted(formatted) => Cow::Owned(formatted),
+    FormattedSource::Unchanged => text,
+  };
+  Ok(finalize(input_text, formatted, new_line))
 }
 
 /// Formats only the part of the text within the provided byte range.
@@ -40,13 +48,16 @@ pub fn format_text_range(
   range: Range<usize>,
   config: &Configuration,
 ) -> Result<Option<String>, FormatError> {
-  let options = build_options(config, input_text, file_path);
+  let new_line = resolve_new_line_kind(input_text, config.new_line_kind);
   let range = clamp_to_char_boundaries(input_text, range);
+  let range = to_normalized_offset(input_text, range.start)..to_normalized_offset(input_text, range.end);
+  let text = normalize_new_lines(input_text);
+  let options = build_options(config, &text, file_path);
   let text_range = TextRange::new(
     TextSize::new(u32::try_from(range.start)?),
     TextSize::new(u32::try_from(range.end)?),
   );
-  let Some(result) = shuck_formatter::format_range(input_text, text_range, Some(file_path), &options)? else {
+  let Some(result) = shuck_formatter::format_range(&text, text_range, Some(file_path), &options)? else {
     return Ok(None);
   };
   let FormattedSource::Formatted(content) = result.formatted else {
@@ -55,15 +66,15 @@ pub fn format_text_range(
 
   let range_start = usize::from(result.range.start());
   let range_end = usize::from(result.range.end());
-  if range_start > range_end || range_end > input_text.len() {
+  if range_start > range_end || range_end > text.len() {
     return Ok(None);
   }
 
-  let mut formatted = String::with_capacity(input_text.len() - (range_end - range_start) + content.len());
-  formatted.push_str(&input_text[..range_start]);
+  let mut formatted = String::with_capacity(text.len() - (range_end - range_start) + content.len());
+  formatted.push_str(&text[..range_start]);
   formatted.push_str(&content);
-  formatted.push_str(&input_text[range_end..]);
-  Ok(if formatted == input_text { None } else { Some(formatted) })
+  formatted.push_str(&text[range_end..]);
+  Ok(finalize(input_text, Cow::Owned(formatted), new_line))
 }
 
 fn build_options(config: &Configuration, input_text: &str, file_path: &Path) -> ShellFormatOptions {
@@ -119,4 +130,37 @@ fn clamp_to_char_boundaries(text: &str, range: Range<usize>) -> Range<usize> {
     end += 1;
   }
   start..end
+}
+
+fn normalize_new_lines(text: &str) -> Cow<'_, str> {
+  if text.contains('\r') {
+    Cow::Owned(text.replace("\r\n", "\n"))
+  } else {
+    Cow::Borrowed(text)
+  }
+}
+
+/// Maps a byte offset in the text to the same position once its CRLF newlines are line feeds.
+fn to_normalized_offset(text: &str, offset: usize) -> usize {
+  let bytes = text.as_bytes();
+  let removed = (0..offset)
+    .filter(|&i| bytes[i] == b'\r' && bytes.get(i + 1) == Some(&b'\n'))
+    .count();
+  offset - removed
+}
+
+/// Applies the newline kind to the line feed text and returns it when it differs from the input.
+fn finalize(input_text: &str, formatted: Cow<'_, str>, new_line: &str) -> Option<String> {
+  if new_line == "\n" && matches!(formatted, Cow::Borrowed(_)) {
+    // borrowed text is the unchanged input
+    return None;
+  }
+  // compare before converting the newlines so that unchanged text isn't copied
+  if input_text.split(new_line).eq(formatted.split('\n')) {
+    None
+  } else if new_line == "\n" {
+    Some(formatted.into_owned())
+  } else {
+    Some(formatted.replace('\n', new_line))
+  }
 }

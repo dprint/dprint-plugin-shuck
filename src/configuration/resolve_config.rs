@@ -79,6 +79,12 @@ pub fn resolve_config(
     never_split: get_value(&mut config, "neverSplit", defaults.never_split(), &mut diagnostics),
     simplify: get_value(&mut config, "simplify", defaults.simplify(), &mut diagnostics),
     minify: get_value(&mut config, "minify", defaults.minify(), &mut diagnostics),
+    new_line_kind: get_value(
+      &mut config,
+      "newLineKind",
+      global_config.new_line_kind.unwrap_or(NewLineKind::LineFeed),
+      &mut diagnostics,
+    ),
   };
 
   diagnostics.extend(get_unknown_property_diagnostics(config));

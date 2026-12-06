@@ -28,6 +28,7 @@ Works with no configuration by default. To add configuration, specify a `"shuck"
     "dialect": "auto",
     "indentWidth": 8,
     "useTabs": true,
+    "newLineKind": "lf",
     "binaryNextLine": false,
     "switchCaseIndent": false,
     "spaceRedirects": false,
@@ -48,19 +49,20 @@ Works with no configuration by default. To add configuration, specify a `"shuck"
 This plugin directly uses default options from the upstream `shuck-formatter` crate.
 Current defaults are shown below:
 
-| Option             | Type    | Default  | Description                                                                              |
-| ------------------ | ------- | -------- | ---------------------------------------------------------------------------------------- |
-| `dialect`          | string  | `"auto"` | Shell dialect: `"auto"`, `"bash"`, `"posix"`, `"mksh"`, `"zsh"`.                         |
-| `indentWidth`      | number  | `8`      | Number of spaces for indent. Inherits dprint global config if set, or falls back to `8`. |
-| `useTabs`          | boolean | `true`   | Indent with tabs. Inherits dprint global config if set, or falls back to `true`.         |
-| `binaryNextLine`   | boolean | `false`  | Put binary operators (`&&`, `\|\|`, `\|`) at start of next line instead of end.          |
-| `switchCaseIndent` | boolean | `false`  | Indent `case` pattern arms under the `case` statement.                                   |
-| `spaceRedirects`   | boolean | `false`  | Put a space between redirect operators and target (e.g. `> file` instead of `>file`).    |
-| `keepPadding`      | boolean | `false`  | Keep column alignment spaces between tokens.                                             |
-| `functionNextLine` | boolean | `false`  | Put function opening brace `{` on a new line (Allman style).                             |
-| `neverSplit`       | boolean | `false`  | Keep statements on a single line where possible.                                         |
-| `simplify`         | boolean | `false`  | Rewrite redundant syntax to simpler forms (e.g. `${foo}` to `$foo`).                     |
-| `minify`           | boolean | `false`  | Remove comments and extra whitespace to make code small.                                 |
+| Option             | Type    | Default  | Description                                                                                              |
+| ------------------ | ------- | -------- | -------------------------------------------------------------------------------------------------------- |
+| `dialect`          | string  | `"auto"` | Shell dialect: `"auto"`, `"bash"`, `"posix"`, `"mksh"`, `"zsh"`.                                         |
+| `indentWidth`      | number  | `8`      | Number of spaces for indent. Inherits dprint global config if set, or falls back to `8`.                 |
+| `useTabs`          | boolean | `true`   | Indent with tabs. Inherits dprint global config if set, or falls back to `true`.                         |
+| `newLineKind`      | string  | `"lf"`   | Newline kind: `"auto"`, `"lf"`, `"crlf"`. Inherits dprint global config if set, or falls back to `"lf"`. |
+| `binaryNextLine`   | boolean | `false`  | Put binary operators (`&&`, `\|\|`, `\|`) at start of next line instead of end.                          |
+| `switchCaseIndent` | boolean | `false`  | Indent `case` pattern arms under the `case` statement.                                                   |
+| `spaceRedirects`   | boolean | `false`  | Put a space between redirect operators and target (e.g. `> file` instead of `>file`).                    |
+| `keepPadding`      | boolean | `false`  | Keep column alignment spaces between tokens.                                                             |
+| `functionNextLine` | boolean | `false`  | Put function opening brace `{` on a new line (Allman style).                                             |
+| `neverSplit`       | boolean | `false`  | Keep statements on a single line where possible.                                                         |
+| `simplify`         | boolean | `false`  | Rewrite redundant syntax to simpler forms (e.g. `${foo}` to `$foo`).                                     |
+| `minify`           | boolean | `false`  | Remove comments and extra whitespace to make code small.                                                 |
 
 ### Indentation and Global Config
 
