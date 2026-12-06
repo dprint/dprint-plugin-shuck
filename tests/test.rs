@@ -139,6 +139,64 @@ fn should_not_change_range_in_incomplete_statement() {
   assert_eq!(result, None);
 }
 
+#[test]
+fn should_format_crlf_text() {
+  let input = "if true; then\r\necho   a\r\nfi\r\n";
+  let path = PathBuf::from("./file.sh");
+  let mut config = default_config();
+  assert_eq!(
+    format_text(&path, input, &config).unwrap().unwrap(),
+    "if true; then\n\techo a\nfi\n"
+  );
+  config.new_line_kind = NewLineKind::CarriageReturnLineFeed;
+  assert_eq!(
+    format_text(&path, input, &config).unwrap().unwrap(),
+    "if true; then\r\n\techo a\r\nfi\r\n"
+  );
+  config.new_line_kind = NewLineKind::Auto;
+  assert_eq!(
+    format_text(&path, input, &config).unwrap().unwrap(),
+    "if true; then\r\n\techo a\r\nfi\r\n"
+  );
+  assert_eq!(
+    format_text(&path, "if true; then\r\n\techo a\r\nfi\r\n", &config).unwrap(),
+    None
+  );
+}
+
+#[test]
+fn should_keep_crlf_in_heredoc_as_newline_kind() {
+  let mut config = default_config();
+  config.new_line_kind = NewLineKind::CarriageReturnLineFeed;
+  let input = "cat <<EOF\r\n  x\r\nEOF\r\n";
+  assert_eq!(format_text(&PathBuf::from("./file.sh"), input, &config).unwrap(), None);
+}
+
+#[test]
+fn should_format_range_in_crlf_text() {
+  let mut config = default_config();
+  config.new_line_kind = NewLineKind::CarriageReturnLineFeed;
+  let result = format_text_range(
+    &PathBuf::from("./file.sh"),
+    "echo   one\r\necho   two\r\n",
+    12..24,
+    &config,
+  )
+  .unwrap();
+  assert_eq!(result.unwrap(), "echo   one\r\necho two\r\n");
+}
+
+#[test]
+fn should_use_global_new_line_kind() {
+  let global_config = GlobalConfiguration {
+    new_line_kind: Some(NewLineKind::CarriageReturnLineFeed),
+    ..Default::default()
+  };
+  let result = resolve_config(Default::default(), &global_config);
+  assert!(result.diagnostics.is_empty());
+  assert_eq!(result.config.new_line_kind, NewLineKind::CarriageReturnLineFeed);
+}
+
 fn default_config() -> Configuration {
   resolve_config(Default::default(), &GlobalConfiguration::default()).config
 }

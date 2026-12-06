@@ -34,11 +34,12 @@
   "x-sections": [
     {
       "title": "General",
-      "description": "The dialect and indentation of all the code.",
+      "description": "The dialect, indentation and newlines of all the code.",
       "properties": [
         "dialect",
         "indentWidth",
-        "useTabs"
+        "useTabs",
+        "newLineKind"
       ]
     },
     {
@@ -111,6 +112,21 @@
           "fi"
         ]
       }
+    },
+    "newLineKind": {
+      "description": "The kind of newline to use.",
+      "type": "string",
+      "default": "lf",
+      "oneOf": [{
+        "const": "auto",
+        "description": "For each file, uses the newline kind found at the end of the last line."
+      }, {
+        "const": "crlf",
+        "description": "Uses carriage return, line feed."
+      }, {
+        "const": "lf",
+        "description": "Uses line feed."
+      }]
     },
     "binaryNextLine": {
       "description": "Whether binary operators (`&&`, `||` and `|`) go at the start of the next line instead of at the end of the line.",

@@ -1,6 +1,7 @@
 use std::fmt;
 use std::str::FromStr;
 
+use dprint_core::configuration::NewLineKind;
 use serde::Deserialize;
 use serde::Serialize;
 
@@ -21,6 +22,7 @@ pub struct Configuration {
   pub never_split: bool,
   pub simplify: bool,
   pub minify: bool,
+  pub new_line_kind: NewLineKind,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
