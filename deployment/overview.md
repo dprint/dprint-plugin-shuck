@@ -4,7 +4,7 @@ Formats .sh, .bash, .zsh, .ksh, .mksh, .dash, and .bats files, along with shell 
 
 See also the [shfmt plugin](/plugins/shfmt), which formats exactly like the shfmt CLI.
 
-## Install and Setup
+## Install and setup
 
 In your project's directory with a dprint.json file, run:
 
