@@ -39,7 +39,6 @@
     ],
     "configExcludes": []
   },
-  "x-overview": "Wrapper plugin that formats shell scripts via [shuck-formatter](https://github.com/ewhauser/shuck).\n\nFormats .sh, .bash, .zsh, .ksh, .mksh, .dash, and .bats files, along with shell dotfiles such as .envrc, .bashrc, .bash_profile, .profile, .zshrc, and .zshenv.\n\nSee also the [shfmt plugin](/plugins/shfmt), which formats exactly like the shfmt CLI.\n\n## Install and Setup\n\nIn your project's directory with a dprint.json file, run:\n\n```shellsession\ndprint add shuck\n```\n\nThis will update your config file to have an entry for the plugin. Then optionally specify a `\"shuck\"` property to add configuration:\n\n```jsonc\n{\n  \"shuck\": {\n    // shuck config goes here\n  },\n  \"plugins\": [\n    \"npm:@dprint/shuck@x.x.x\"\n  ]\n}\n```\n",
   "x-playground": {
     "input": [
       "#!/usr/bin/env bash",
