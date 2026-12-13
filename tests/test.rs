@@ -93,7 +93,7 @@ fn should_fail_on_bash_syntax_in_posix_sh_file() {
 
 #[test]
 fn should_fail_on_bats_test_blocks() {
-  // this is why `.bats` files aren't matched. When it starts passing, match them again
+  // This is why `.bats` files aren't matched. When it starts passing, match them again.
   let result = format_text(
     &PathBuf::from("./file.bats"),
     "@test \"addition\" {\n  run echo 2\n}\n",
