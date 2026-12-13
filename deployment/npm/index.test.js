@@ -10,3 +10,6 @@ const result = formatter.formatText({
 });
 
 assert.strictEqual(result, "echo hello\n");
+
+// shuck-formatter can't parse Bats' `@test` blocks, so `.bats` files aren't matched
+assert.ok(!formatter.getFileMatchingInfo().fileExtensions.includes("bats"));

@@ -1,6 +1,6 @@
 Wrapper plugin that formats shell scripts via [shuck-formatter](https://github.com/ewhauser/shuck).
 
-Formats .sh, .bash, .zsh, .ksh, .mksh, .dash, and .bats files, along with shell dotfiles such as .envrc, .bashrc, .bash_profile, .profile, .zshrc, and .zshenv.
+Formats .sh, .bash, .zsh, .ksh, .mksh, and .dash files, along with shell dotfiles such as .envrc, .bashrc, .bash_profile, .profile, .zshrc, and .zshenv.
 
 See also the [shfmt plugin](/plugins/shfmt), which formats exactly like the shfmt CLI.
 

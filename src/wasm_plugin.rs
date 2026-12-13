@@ -29,7 +29,8 @@ impl SyncPluginHandler<Configuration> for ShellPluginHandler {
       config: result.config,
       diagnostics: result.diagnostics,
       file_matching: FileMatchingInfo {
-        file_extensions: ["sh", "bash", "zsh", "ksh", "mksh", "dash", "bats"]
+        // not `.bats`, since shuck-formatter can't parse Bats' `@test` blocks
+        file_extensions: ["sh", "bash", "zsh", "ksh", "mksh", "dash"]
           .into_iter()
           .map(String::from)
           .collect(),

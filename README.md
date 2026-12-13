@@ -86,7 +86,7 @@ When `dialect` is `"auto"` (default), this plugin chooses the dialect in this or
 
 1. **Shebang**: Reads the first line `#!...` (e.g., `#!/usr/bin/env bash` -> Bash, `#!/usr/bin/env zsh` -> Zsh).
 2. **File extension**:
-   - `.bash`, `.bats` -> Bash
+   - `.bash` -> Bash
    - `.zsh` -> Zsh
    - `.sh`, `.dash`, `.ksh` -> Posix
    - `.mksh` -> Mksh
@@ -99,7 +99,7 @@ When `dialect` is `"auto"` (default), this plugin chooses the dialect in this or
 
 ### Supported Files
 
-- File extensions: `.sh`, `.bash`, `.zsh`, `.ksh`, `.mksh`, `.dash`, `.bats`
+- File extensions: `.sh`, `.bash`, `.zsh`, `.ksh`, `.mksh`, `.dash`
 - File names: `.envrc`, `.bashrc`, `.bash_profile`, `.bash_login`, `.bash_aliases`, `.bash_logout`, `.profile`, `.zshrc`, `.zshenv`, `.zprofile`, `.zlogin`, `.zlogout`
 
 Unix tools often use shell scripts in extensionless files like dotfiles.
