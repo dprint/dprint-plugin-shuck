@@ -19,3 +19,9 @@ assert.throws(
   () => formatter.formatText({ filePath: "file.sh", fileText: "echo $(\n" }),
   (err) => err.message.split("parse error").length === 2,
 );
+
+// shuck's parser allows 100 levels of nesting, and command substitutions need more stack
+// for that than the 1 MiB Rust gives a Wasm module, so a stack that's too small fails here
+const nested = (depth) => "echo " + "$(".repeat(depth) + "echo" + ")".repeat(depth) + "\n";
+assert.strictEqual(formatter.formatText({ filePath: "file.sh", fileText: nested(100) }), nested(100));
+assert.throws(() => formatter.formatText({ filePath: "file.sh", fileText: nested(101) }), /AST nesting too deep/);
