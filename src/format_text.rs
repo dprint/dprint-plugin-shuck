@@ -18,8 +18,10 @@ use crate::configuration::Dialect;
 #[derive(Debug, thiserror::Error)]
 pub enum FormatError {
   /// The text could not be parsed or formatted by shuck-formatter.
+  // not `#[from]`, since that also makes it the error's source, which dprint
+  // writes after the message that already has it
   #[error("Formatting failed: {0}")]
-  Shuck(#[from] shuck_formatter::FormatError),
+  Shuck(shuck_formatter::FormatError),
   /// The range does not fit in the offsets shuck-formatter supports.
   #[error(transparent)]
   RangeTooLarge(#[from] std::num::TryFromIntError),
@@ -31,7 +33,7 @@ pub fn format_text(file_path: &Path, input_text: &str, config: &Configuration) -
   // feeds, so give it line feeds only and apply the newline kind afterwards
   let text = normalize_new_lines(input_text);
   let options = build_options(config, &text, file_path);
-  let formatted = match shuck_formatter::format_source(&text, Some(file_path), &options)? {
+  let formatted = match shuck_formatter::format_source(&text, Some(file_path), &options).map_err(FormatError::Shuck)? {
     FormattedSource::Formatted(formatted) => Cow::Owned(formatted),
     FormattedSource::Unchanged => text,
   };
@@ -57,7 +59,9 @@ pub fn format_text_range(
     TextSize::new(u32::try_from(range.start)?),
     TextSize::new(u32::try_from(range.end)?),
   );
-  let Some(result) = shuck_formatter::format_range(&text, text_range, Some(file_path), &options)? else {
+  let Some(result) =
+    shuck_formatter::format_range(&text, text_range, Some(file_path), &options).map_err(FormatError::Shuck)?
+  else {
     return Ok(None);
   };
   let FormattedSource::Formatted(content) = result.formatted else {
