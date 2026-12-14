@@ -13,3 +13,9 @@ assert.strictEqual(result, "echo hello\n");
 
 // shuck-formatter can't parse Bats' `@test` blocks, so `.bats` files aren't matched
 assert.ok(!formatter.getFileMatchingInfo().fileExtensions.includes("bats"));
+
+// the parse error is written once, not again as the error's source
+assert.throws(
+  () => formatter.formatText({ filePath: "file.sh", fileText: "echo $(\n" }),
+  (err) => err.message.split("parse error").length === 2,
+);
