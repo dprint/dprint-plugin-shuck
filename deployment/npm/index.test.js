@@ -15,6 +15,7 @@ assert.strictEqual(result, "echo hello\n");
 assert.ok(!formatter.getFileMatchingInfo().fileExtensions.includes("bats"));
 
 // the parse error is written once, not again as the error's source
-assert.throws(() => formatter.formatText({ filePath: "file.sh", fileText: "echo $(\n" }), {
-  message: "Formatting failed: parse error at line 1, column 6: syntax error: unterminated command substitution",
-});
+assert.throws(
+  () => formatter.formatText({ filePath: "file.sh", fileText: "echo $(\n" }),
+  (err) => err.message.split("parse error").length === 2,
+);

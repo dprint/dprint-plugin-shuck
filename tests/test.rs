@@ -105,10 +105,11 @@ fn should_fail_on_bats_test_blocks() {
 #[test]
 fn should_report_parse_error_once() {
   let err = format_text(&PathBuf::from("./file.sh"), "echo $(\n", &default_config()).unwrap_err();
-  assert_eq!(
-    err.to_string(),
-    "Formatting failed: parse error at line 1, column 6: syntax error: unterminated command substitution"
-  );
+  let FormatError::Shuck(parse_error) = &err else {
+    panic!("unexpected error: {err:?}");
+  };
+  // built from shuck-formatter's error so that a change to its wording doesn't fail this
+  assert_eq!(err.to_string(), format!("Formatting failed: {parse_error}"));
   // dprint writes an error's sources after its message, which already has the parse error
   assert!(std::error::Error::source(&err).is_none());
 }
