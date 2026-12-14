@@ -1,4 +1,5 @@
 fn main() {
+  println!("cargo:rerun-if-changed=build.rs");
   // shuck's parser reports an error once its recursion uses 1.5 MiB of stack (its
   // `PARSER_STACK_BUDGET`), and the formatter's walk of the tree uses more on top of
   // that (about 1.8 MiB at most in testing). In the 1 MiB stack Rust gives a Wasm
